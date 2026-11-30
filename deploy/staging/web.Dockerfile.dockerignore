@@ -1,0 +1,16 @@
+# ADR-113: what the web build may see (the repository's .dockerignore leaves mobile/ out).
+**/.env
+**/.env.*
+**/node_modules
+**/.expo
+**/dist
+.git
+.github
+.claude
+docs
+reference
+backend
+migrations
+mobile/__tests__
+mobile/android
+mobile/ios

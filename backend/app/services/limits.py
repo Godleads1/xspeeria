@@ -42,7 +42,7 @@ async def tier_of(db: AsyncSession, user_id: uuid.UUID, settings: Settings) -> i
     approved = await db.scalar(
         select(KycCase.id).where(KycCase.user_id == user_id, KycCase.status == "approved").limit(1)
     )
-    if approved is None and not (settings.kyc_dev_bypass and settings.app_env == "local"):
+    if approved is None and not (settings.kyc_dev_bypass and settings.test_helpers_allowed):
         return 0
     done = set(
         (

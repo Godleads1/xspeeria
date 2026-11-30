@@ -1131,5 +1131,6 @@
  "Resume sign-ups?": "Reprendre les inscriptions ?",
  "New accounts and text-message codes start again. Say why it is safe now.": "Les nouveaux comptes et les codes par SMS reprennent. Expliquez pourquoi c’est sûr maintenant.",
  "Sign-ups and text messages have resumed.": "Les inscriptions et les SMS ont repris.",
- "This password is in lists of leaked passwords. Choose a different one.": "Ce mot de passe figure dans des listes de mots de passe divulgués. Choisissez-en un autre."
+ "This password is in lists of leaked passwords. Choose a different one.": "Ce mot de passe figure dans des listes de mots de passe divulgués. Choisissez-en un autre.",
+ "Test console: fake people and fake money only": "Console de test : personnes et argent fictifs uniquement"
 }

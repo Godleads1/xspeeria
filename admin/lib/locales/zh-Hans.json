@@ -1131,5 +1131,6 @@
  "Resume sign-ups?": "恢复注册？",
  "New accounts and text-message codes start again. Say why it is safe now.": "新账户和短信验证码将重新开始。请说明为什么现在是安全的。",
  "Sign-ups and text messages have resumed.": "注册和短信已恢复。",
- "This password is in lists of leaked passwords. Choose a different one.": "此密码出现在已泄露密码列表中。请选择其他密码。"
+ "This password is in lists of leaked passwords. Choose a different one.": "此密码出现在已泄露密码列表中。请选择其他密码。",
+ "Test console: fake people and fake money only": "测试控制台：仅限虚拟用户和虚拟资金"
 }

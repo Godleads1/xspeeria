@@ -1,0 +1,82 @@
+# ADR-113: the fake-data test server, all on one machine. Fake people and the pretend bank ONLY:
+# never real customers, real money, real ID documents or live provider keys.
+#
+# Started and managed by ./setup.sh (see README.md). Secrets live in ./staging.env and
+# ./db.env, which setup.sh writes on the server itself (mode 600) and git never sees.
+#
+# Images: postgres and caddy are pulled by tag from AWS's public mirror of the Docker
+# official images. That is acceptable for a test server; the live setup pins digests (ADR-089).
+
+name: xspeeria-test
+
+networks:
+  internal:
+    ipam:
+      config:
+        # Fixed so the API can trust exactly this range for X-Forwarded-For (TRUSTED_PROXIES).
+        - subnet: 172.30.0.0/24
+
+services:
+  postgres:
+    image: public.ecr.aws/docker/library/postgres:16-alpine
+    env_file: ./db.env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [internal]
+    # No published port: only the containers on this machine reach the database.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ../..
+      dockerfile: backend/Dockerfile
+    image: xspeeria-api:test
+    env_file: ./staging.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [internal]
+    restart: unless-stopped
+
+  admin:
+    build:
+      context: ../..
+      dockerfile: admin/Dockerfile
+      args:
+        ADMIN_API_ORIGIN: http://api:8000
+        NEXT_PUBLIC_TEST_BANNER: "1"
+    image: xspeeria-admin:test
+    depends_on: [api]
+    networks: [internal]
+    restart: unless-stopped
+
+  # Caddy: free automatic HTTPS for the three test addresses, and the web app's files.
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/staging/web.Dockerfile
+      args:
+        API_URL: https://test-api.${DOMAIN:?set DOMAIN in .env}
+    image: xspeeria-web:test
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [api, admin]
+    networks: [internal]
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

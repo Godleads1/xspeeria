@@ -3,9 +3,9 @@
 * ``GET /api/v1/matches/{id}/settlement`` — my escrow steps for one deal (parties only).
 * ``POST /api/v1/webhooks/partners/{code}`` — partner messages. No user sign-in: trust comes
   only from the HMAC signature over the exact body bytes and the ±5 minute window (ADR-002 §3).
-* ``POST /api/v1/dev/matches/{id}/simulate-transfer`` — only when ``APP_ENV=local`` and
-  ``PRETEND_BANK=true``: pretend my bank transfer arrived. It goes through the pretend bank's
-  signed message, never straight to FUNDED.
+* ``POST /api/v1/dev/matches/{id}/simulate-transfer`` — only when ``APP_ENV`` is local or
+  staging (ADR-113) and ``PRETEND_BANK=true``: pretend my bank transfer arrived. It goes
+  through the pretend bank's signed message, never straight to FUNDED.
 """
 
 from __future__ import annotations

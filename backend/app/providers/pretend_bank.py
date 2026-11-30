@@ -8,8 +8,8 @@ It behaves like the partner the Banking spec describes, so the real code paths a
   (Banking spec §5.2) — and go through the same acceptance pipeline a real partner's would.
 
 Nothing here moves money. State lives in memory and is lost on restart. The server refuses to
-create it unless ``APP_ENV=local`` and ``PRETEND_BANK=true``. Real partners need legal and
-compliance sign-off first (ADR-001 §12).
+create it unless ``APP_ENV`` is local or staging (ADR-113) and ``PRETEND_BANK=true``. Real
+partners need legal and compliance sign-off first (ADR-001 §12).
 """
 
 from __future__ import annotations

@@ -9,7 +9,9 @@ ARG NODE_IMAGE=public.ecr.aws/docker/library/node:22-bookworm-slim@sha256:4b150b
 # --- 1. Install exactly what the lockfile says, then build --------------------------------------
 FROM ${NODE_IMAGE} AS build
 ARG ADMIN_API_ORIGIN
-ENV NEXT_TELEMETRY_DISABLED=1 ADMIN_API_ORIGIN=${ADMIN_API_ORIGIN}
+# ADR-113: "1" only for the fake-data test server's console (a TEST strip on every page).
+ARG NEXT_PUBLIC_TEST_BANNER=""
+ENV NEXT_TELEMETRY_DISABLED=1 ADMIN_API_ORIGIN=${ADMIN_API_ORIGIN} NEXT_PUBLIC_TEST_BANNER=${NEXT_PUBLIC_TEST_BANNER}
 WORKDIR /src
 COPY package.json package-lock.json ./
 COPY packages ./packages

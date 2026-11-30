@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import type { ReactElement, ReactNode } from 'react';
 
+import { TestBanner } from '../components/TestBanner';
 import { LanguageRoot } from '../lib/i18n';
 import { THEME_BOOT } from '../lib/theme';
 import { admin, color, fontStack, themeCss } from '../theme';
@@ -34,7 +35,11 @@ export default async function RootLayout({ children }: { children: ReactNode }):
       </head>
       {/* Same for <body>: e.g. the ColorZilla extension adds `cz-shortcut-listen`. */}
       <body suppressHydrationWarning style={{ margin: 0, fontFamily: fontStack.brand, color: color.text.primary, backgroundColor: admin.page }}>
-        <LanguageRoot>{children}</LanguageRoot>
+        <LanguageRoot>
+          {/* ADR-113: the fake-data test server's console says so on every page. */}
+          <TestBanner />
+          {children}
+        </LanguageRoot>
       </body>
     </html>
   );

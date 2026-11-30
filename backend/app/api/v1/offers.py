@@ -93,7 +93,7 @@ async def kyc_approved(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             details={"retry_after_seconds": 60},
         )
-    if settings.kyc_dev_bypass and settings.app_env == "local":
+    if settings.kyc_dev_bypass and settings.test_helpers_allowed:
         return principal
     if await KycService(db, runtime.clock, runtime.kyc_provider).is_approved(principal.user_id):
         await db.rollback()
@@ -114,7 +114,7 @@ async def require_pay_country(
     db: AsyncSession,
 ) -> None:
     """ADR-042: paying in a currency needs an approved check in that currency's country."""
-    if settings.kyc_dev_bypass and settings.app_env == "local":
+    if settings.kyc_dev_bypass and settings.test_helpers_allowed:
         return
     shared = SHARED_CURRENCIES.get(currency.upper())
     if shared is not None:
