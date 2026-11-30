@@ -621,12 +621,12 @@ async def test_without_pretend_bank_no_escrow_and_no_dev_route(
         assert r.status_code == 404
 
 
-def test_pretend_bank_refused_outside_local() -> None:
+def test_pretend_bank_refused_outside_local_and_staging() -> None:
     from app.main import build_auth_runtime
 
     with pytest.raises(ValueError, match="PRETEND_BANK"):
         build_auth_runtime(
-            Settings(_env_file=None, app_env="staging", pretend_bank=True)  # type: ignore[call-arg]
+            Settings(_env_file=None, app_env="development", pretend_bank=True)  # type: ignore[call-arg]
         )
 
 

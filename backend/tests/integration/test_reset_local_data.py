@@ -55,7 +55,7 @@ async def test_refused_without_local_and_the_flag(monkeypatch: pytest.MonkeyPatc
     import app.cli.reset_local_data as cli
 
     monkeypatch.setattr(
-        cli, "get_settings", lambda: Settings.model_validate({"app_env": "staging"})
+        cli, "get_settings", lambda: Settings.model_validate({"app_env": "development"})
     )
     with pytest.raises(SystemExit, match="APP_ENV=local"):
         await _main(True)

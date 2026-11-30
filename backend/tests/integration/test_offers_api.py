@@ -251,8 +251,8 @@ async def test_without_kyc_offers_are_refused(no_kyc_env: Env) -> None:
     assert r.status_code == 200 and r.json()["items"] == []
 
 
-async def test_kyc_bypass_outside_local_is_refused() -> None:
-    settings = Settings(_env_file=None, app_env="staging", kyc_dev_bypass=True)  # type: ignore[call-arg]
+async def test_kyc_bypass_outside_local_and_staging_is_refused() -> None:
+    settings = Settings(_env_file=None, app_env="development", kyc_dev_bypass=True)  # type: ignore[call-arg]
     with pytest.raises(ValueError, match="KYC_DEV_BYPASS"):
         build_auth_runtime(settings)
 
