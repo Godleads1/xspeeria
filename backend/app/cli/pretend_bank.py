@@ -47,8 +47,8 @@ async def ensure_pretend_partners(conn: AsyncConnection) -> list[str]:
 
 async def _main() -> None:
     settings = get_settings()
-    if settings.app_env != "local":
-        raise SystemExit("Pretend partners are for APP_ENV=local only (ADR-037).")
+    if not settings.test_helpers_allowed:
+        raise SystemExit("Pretend partners are for APP_ENV=local or staging only (ADR-113).")
     engine = build_engine(settings)
     try:
         async with engine.begin() as conn:

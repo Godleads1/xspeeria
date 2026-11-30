@@ -84,8 +84,8 @@ async def reset_user_data(conn: AsyncConnection) -> int:
 
 async def _main(confirmed: bool) -> None:
     settings = get_settings()
-    if settings.app_env != "local":
-        raise SystemExit("This deletes data and is for APP_ENV=local only.")
+    if not settings.test_helpers_allowed:
+        raise SystemExit("This deletes data and is for APP_ENV=local or staging only (ADR-113).")
     if not confirmed:
         raise SystemExit("Nothing deleted. Add --yes-delete-everything to really delete.")
     engine = build_engine(settings)

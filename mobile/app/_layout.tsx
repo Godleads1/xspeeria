@@ -12,6 +12,7 @@ import { LaunchSplash } from '../src/features/auth/LaunchSplash';
 import { UnavailableBuild } from '../src/features/auth/ui';
 import { AppDialogHost, installAppDialog } from '../src/components/AppDialog';
 import { BannerHost } from '../src/components/Banner';
+import { TestBanner } from '../src/components/TestBanner';
 import { installWebAlert } from '../src/components/webAlert';
 import { language, useLanguage } from '../src/i18n';
 import { session, useSession } from '../src/features/auth/session';
@@ -83,6 +84,8 @@ export default function RootLayout(): ReactElement | null {
       {/* ADR-044: in-app banner (Figma message style). */}
       <BannerHost />
       <AppDialogHost />
+      {/* ADR-113: the fake-data test server's build says so on every screen. */}
+      <TestBanner />
       {launching ? <LaunchSplash onDone={() => setLaunching(false)} /> : null}
     </Fragment>
   );

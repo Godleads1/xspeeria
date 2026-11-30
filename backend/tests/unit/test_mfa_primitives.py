@@ -194,7 +194,7 @@ class TestDevSms:
 
         local = build_auth_runtime(Settings(_env_file=None, dev_sms=True))  # type: ignore[call-arg]
         assert isinstance(local.sms, DevConsoleSmsSender)
-        for env in ("development", "staging", "production"):
+        for env in ("development", "production"):
             with pytest.raises(ValueError, match="APP_ENV=local"):
                 build_auth_runtime(Settings(_env_file=None, dev_sms=True, app_env=env))  # type: ignore[call-arg]
         assert build_auth_runtime(Settings(_env_file=None)).sms is None  # type: ignore[call-arg]

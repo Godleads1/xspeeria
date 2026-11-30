@@ -16,9 +16,9 @@ def test_refused_outside_a_developer_computer(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setattr(
         seed_demo,
         "get_settings",
-        lambda: Settings(_env_file=None, app_env="staging"),  # type: ignore[call-arg]
+        lambda: Settings(_env_file=None, app_env="development"),  # type: ignore[call-arg]
     )
-    with pytest.raises(SystemExit, match="APP_ENV=local only"):
+    with pytest.raises(SystemExit, match="APP_ENV=local or staging only"):
         asyncio.run(seed_demo.seed())
 
 
@@ -54,7 +54,7 @@ def test_autopilot_only_on_a_developer_computer() -> None:
     build_auth_runtime(Settings(_env_file=None, demo_autopilot=True))  # type: ignore[call-arg]
     with pytest.raises(ValueError, match="DEMO_AUTOPILOT"):
         build_auth_runtime(
-            Settings(_env_file=None, demo_autopilot=True, app_env="staging")  # type: ignore[call-arg]
+            Settings(_env_file=None, demo_autopilot=True, app_env="development")  # type: ignore[call-arg]
         )
 
 

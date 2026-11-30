@@ -228,7 +228,7 @@ class TierCheckService:
         await self._tries_left(uid, "bvn")
         provider = self._provider_or_503()
         case = await self._identity(uid)
-        local = self._settings.kyc_dev_bypass and self._settings.app_env == "local"
+        local = self._settings.kyc_dev_bypass and self._settings.test_helpers_allowed
         if case is None and not local:
             await self._db.rollback()
             raise _err(

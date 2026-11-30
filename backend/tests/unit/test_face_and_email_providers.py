@@ -108,7 +108,7 @@ async def test_dev_senders() -> None:
 
 @pytest.mark.parametrize("flag", ["dev_email", "face_check_dev"])
 def test_developer_shortcuts_are_local_only(flag: str) -> None:
-    settings = Settings.model_validate({"app_env": "staging", flag: True})
+    settings = Settings.model_validate({"app_env": "development", flag: True})
     with pytest.raises(ValueError, match="APP_ENV=local"):
         build_auth_runtime(settings)
 
@@ -137,5 +137,5 @@ def test_test_limits_dev_raises_limits_only_on_a_developer_computer() -> None:
     assert relaxed.address_limiter._limit == LOGIN_REQUESTS_PER_MINUTE * 20  # noqa: SLF001
     with pytest.raises(ValueError, match="TEST_LIMITS_DEV"):
         build_auth_runtime(
-            Settings(_env_file=None, test_limits_dev=True, app_env="staging")  # type: ignore[call-arg]
+            Settings(_env_file=None, test_limits_dev=True, app_env="development")  # type: ignore[call-arg]
         )

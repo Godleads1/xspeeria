@@ -285,6 +285,16 @@ class Settings(BaseSettings):
     def is_production(self) -> bool:
         return self.app_env == "production"
 
+    @property
+    def test_helpers_allowed(self) -> bool:
+        """ADR-113: the pretend bank, codes printed instead of sent, the camera-free face check,
+        the identity and bank-name bypasses, raised limits, robot customers and demo data.
+
+        Allowed on a developer's computer (``local``) and on the online test server
+        (``staging``, fake data only). Never in ``development`` or ``production``.
+        """
+        return self.app_env in ("local", "staging")
+
     @field_validator("trusted_proxies")
     @classmethod
     def _valid_trusted_proxies(cls, value: str) -> str:

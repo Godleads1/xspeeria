@@ -4,13 +4,13 @@ Milestone 1 wires configuration, structured logging, the error envelope and a si
 health route. Milestone AUTH-1 (ADR-025) adds the sign-in and current-user routes and the
 request log. Milestone 4.1C (ADR-029) adds offers: records of intent, never money.
 Milestone 4.1F (ADR-037) adds the escrow steps, with a pretend partner bank only
-(``PRETEND_BANK=true`` and ``APP_ENV=local``).
+(``PRETEND_BANK=true`` and ``APP_ENV`` local or staging, ADR-113).
 
 Sign-in needs ``JWT_SECRET_KEY`` (at least 32 characters) and ``MFA_ENCRYPTION_KEY`` (base64 of
 32 bytes, ADR-026). Without either, the auth routes answer
 ``SYS_503_SERVICE_UNAVAILABLE`` and the rest of the application still boots. No SMS provider
 is connected (ADR-025 §2): tests inject one through ``auth_runtime``, and ``DEV_SMS=true``
-with ``APP_ENV=local`` prints codes to the terminal on a developer's computer (ADR-027).
+with ``APP_ENV`` local or staging prints codes to the server terminal (ADR-027, ADR-113).
 """
 
 from __future__ import annotations
@@ -94,10 +94,10 @@ def build_auth_runtime(settings: Settings) -> AuthRuntime:
         raise ValueError("MFA_ENCRYPTION_KEY is still the .env.example placeholder")
     keys = TokenKeys(settings.jwt_secret_key) if settings.jwt_secret_key else None
     box = SecretBox(settings.mfa_encryption_key) if settings.mfa_encryption_key else None
-    if settings.kyc_dev_bypass and settings.app_env != "local":
-        raise ValueError("KYC_DEV_BYPASS is allowed only with APP_ENV=local (ADR-029)")
-    if settings.bank_check_dev and settings.app_env != "local":
-        raise ValueError("BANK_CHECK_DEV is allowed only with APP_ENV=local (ADR-035)")
+    if settings.kyc_dev_bypass and not settings.test_helpers_allowed:
+        raise ValueError("KYC_DEV_BYPASS is allowed only with APP_ENV=local or staging (ADR-113)")
+    if settings.bank_check_dev and not settings.test_helpers_allowed:
+        raise ValueError("BANK_CHECK_DEV is allowed only with APP_ENV=local or staging (ADR-113)")
     if (
         settings.is_production
         and settings.beneficiary_encryption_key
@@ -109,18 +109,18 @@ def build_auth_runtime(settings: Settings) -> AuthRuntime:
         if settings.beneficiary_encryption_key
         else None
     )
-    if settings.pretend_bank and settings.app_env != "local":
-        raise ValueError("PRETEND_BANK is allowed only with APP_ENV=local (ADR-037)")
+    if settings.pretend_bank and not settings.test_helpers_allowed:
+        raise ValueError("PRETEND_BANK is allowed only with APP_ENV=local or staging (ADR-113)")
     clock = lambda: datetime.now(UTC)  # noqa: E731 - one clock shared by the runtime
     sms: SmsSender | None = None
     if settings.dev_sms:
-        if settings.app_env != "local":
-            raise ValueError("DEV_SMS is allowed only with APP_ENV=local (ADR-027)")
+        if not settings.test_helpers_allowed:
+            raise ValueError("DEV_SMS is allowed only with APP_ENV=local or staging (ADR-113)")
         sms = DevConsoleSmsSender()
     email: EmailSender | None = None
     if settings.dev_email:
-        if settings.app_env != "local":
-            raise ValueError("DEV_EMAIL is allowed only with APP_ENV=local (ADR-054)")
+        if not settings.test_helpers_allowed:
+            raise ValueError("DEV_EMAIL is allowed only with APP_ENV=local or staging (ADR-113)")
         if settings.resend_api_key:
             raise ValueError("Set DEV_EMAIL or RESEND_API_KEY, not both (ADR-082)")
         email = DevConsoleEmailSender()
@@ -131,10 +131,10 @@ def build_auth_runtime(settings: Settings) -> AuthRuntime:
         email = ResendEmailSender(settings.resend_api_key, settings.email_from)
     # Local demo testing only (owner 2026-10-27): one person signs in and approves many times.
     relaxed = settings.test_limits_dev
-    if relaxed and settings.app_env != "local":
-        raise ValueError("TEST_LIMITS_DEV is allowed only with APP_ENV=local")
-    if settings.demo_autopilot and settings.app_env != "local":
-        raise ValueError("DEMO_AUTOPILOT is allowed only with APP_ENV=local")
+    if relaxed and not settings.test_helpers_allowed:
+        raise ValueError("TEST_LIMITS_DEV is allowed only with APP_ENV=local or staging (ADR-113)")
+    if settings.demo_autopilot and not settings.test_helpers_allowed:
+        raise ValueError("DEMO_AUTOPILOT is allowed only with APP_ENV=local or staging (ADR-113)")
     if settings.is_production and not settings.super_admin_key_required:
         # ADR-051 Decision 2: before live money every Super Admin uses a hardware security key.
         raise ValueError("SUPER_ADMIN_KEY_REQUIRED must be true in production (ADR-081)")
@@ -214,15 +214,15 @@ def _object_store(settings: Settings) -> ObjectStore | None:
     """ADR-049/060: the Cloudflare R2 client comes with the bucket; locally, a folder."""
     if not settings.local_photo_dir:
         return None
-    if settings.app_env != "local":
-        raise ValueError("LOCAL_PHOTO_DIR is allowed only with APP_ENV=local (ADR-060)")
+    if not settings.test_helpers_allowed:
+        raise ValueError("LOCAL_PHOTO_DIR is allowed only with APP_ENV=local or staging (ADR-113)")
     return LocalFolderStore(settings.local_photo_dir)
 
 
 def _tier_checks(settings: Settings) -> TierCheckProvider | None:
     """ADR-058: Didit BVN and proof-of-address checks; locally, with the identity bypass, a
     developer stand-in that makes no call and costs nothing."""
-    if settings.kyc_dev_bypass and settings.app_env == "local":
+    if settings.kyc_dev_bypass and settings.test_helpers_allowed:
         return DevTierChecks()
     if not settings.didit_api_key:
         return None
@@ -234,8 +234,10 @@ def _tier_checks(settings: Settings) -> TierCheckProvider | None:
 def _face_check(settings: Settings) -> FaceCheckProvider | None:
     """ADR-054: Didit biometric authentication, or the local-only developer check."""
     if settings.face_check_dev:
-        if settings.app_env != "local":
-            raise ValueError("FACE_CHECK_DEV is allowed only with APP_ENV=local (ADR-054)")
+        if not settings.test_helpers_allowed:
+            raise ValueError(
+                "FACE_CHECK_DEV is allowed only with APP_ENV=local or staging (ADR-113)"
+            )
         return DevFaceCheck()
     workflow = settings.didit_auth_workflow_id
     if not workflow:
@@ -629,7 +631,7 @@ def create_app(
     application.include_router(security_report.router)
     application.include_router(settlement.router)
     application.include_router(settlement.webhooks_router)
-    if resolved.app_env == "local" and runtime.pretend_bank is not None:
+    if resolved.test_helpers_allowed and runtime.pretend_bank is not None:
         application.include_router(settlement.dev_router)  # ADR-037: simulation only
 
     get_logger(__name__).info(

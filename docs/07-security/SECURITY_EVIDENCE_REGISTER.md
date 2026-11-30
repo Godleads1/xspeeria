@@ -148,3 +148,16 @@ The owner's 40-point checklist, run against the code at `5170f4c`. The six code 
 | `*` accepted in `CORS_ALLOWED_ORIGINS` in production | IMPLEMENTED (extends SEC-013) | `build_auth_runtime` refuses `*` and non-https origins in production; `::test_production_refuses_a_wildcard_cors_origin` | None. |
 | Accepted partner events not unique in the database | IMPLEMENTED (backs up FX-02's locked re-check) | `uq_webhook_receipts_accepted_event` (migration 0053); `::test_one_partner_event_is_accepted_once_at_most` | None. |
 | A test failed only when run with other files | IMPLEMENTED | `test_row_level_security.py` loads the currency rows (`currencies` fixture) | None. |
+
+## Test mode for the online test server (ADR-113, 2026-11-30)
+
+`APP_ENV=staging` may turn on the test helpers (fake data only). States are IMPLEMENTED; the server kit has not yet run on a real server, and CI does not run.
+
+| Control | State | Evidence | Gap / next action |
+|---|---|---|---|
+| Test helpers refused outside `local` and `staging` (SEC-034: test and production kept apart) | IMPLEMENTED | `Settings.test_helpers_allowed`; start-up refusals in `main.py`; `test_staging_test_mode.py` (each helper refused in development and production, allowed in staging) | A live server wrongly set to `staging` would accept them: the live image defaults to `production` (ADR-089). |
+| `/api/v1/dev/...` routes only with the pretend bank in `local` or `staging` | IMPLEMENTED | `test_staging_test_mode.py` route walk over `effective_candidates()` | None. |
+| Test server is visibly a test | IMPLEMENTED | TEST strip in the web app and console; `mobile/__tests__/test-banner.test.tsx`, `admin/__tests__/test-banner.test.tsx` | None. |
+| Test-server secrets made and kept on the server only (SEC-034) | IMPLEMENTED | `deploy/staging/setup.sh` (openssl, mode 600, `.gitignore`); passwords passed by environment and stdin, not the command line | Not yet run on the server: `UNKNOWN — NOT VERIFIED`. |
+| Test-server API uses the limited database role | IMPLEMENTED | `xspeeria_api` inside `xspeeria_app` (ADR-094); rehearsed on local PostgreSQL 16 on 2026-11-30 | Docker images and Caddy HTTPS not built here: `UNKNOWN — NOT VERIFIED`. |
+| Database not reachable from the internet | IMPLEMENTED | `compose.yml` publishes only 80 and 443 | Confirm the AWS security group allows only 80, 443 and SSH from the owner's address: `UNKNOWN — NOT VERIFIED`. |

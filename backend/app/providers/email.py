@@ -9,8 +9,9 @@ the owner has verified there. Without a sender the routes that need an email ans
 ``SYS_503_SERVICE_UNAVAILABLE``.
 
 ``DevConsoleEmailSender`` is for a developer's own computer only: it prints to the server
-window. The server refuses to start with it outside ``APP_ENV=local``. It writes to the
-terminal directly, never through the logging pipeline, so no log sink receives a code.
+window. The server refuses to start with it outside ``APP_ENV`` local or staging (ADR-113).
+It writes to the terminal directly, never through the logging pipeline, so no log sink
+receives a code.
 
 ``RecordingEmailSender`` is for tests only.
 """
@@ -136,7 +137,7 @@ class DevConsoleEmailSender:
     async def send_code(self, email: str, code: str) -> None:
         async with track_outside("Email (developer window)", "send code"):  # ADR-072
             out = self._stream or sys.stderr
-            out.write(f"\n[DEV EMAIL — local only] code for {mask_email(email)}: {code}\n\n")
+            out.write(f"\n[DEV EMAIL — test only] code for {mask_email(email)}: {code}\n\n")
             out.flush()
 
     async def send_alert(
@@ -146,14 +147,14 @@ class DevConsoleEmailSender:
             out = self._stream or sys.stderr
             subject = ALERT_TEXT.get(kind, kind)
             link = f"\n  Not you? {report_url}" if report_url else ""
-            out.write(f"\n[DEV EMAIL — local only] to {mask_email(email)}: {subject}{link}\n\n")
+            out.write(f"\n[DEV EMAIL — test only] to {mask_email(email)}: {subject}{link}\n\n")
             out.flush()
 
     async def send_ops_alert(self, email: str, severity: str, title: str, ref: str) -> None:
         async with track_outside("Email (developer window)", "send ops alert"):  # ADR-074
             out = self._stream or sys.stderr
             line = f"[{severity}] {title} ({ref})"
-            out.write(f"\n[DEV EMAIL — local only] to {mask_email(email)}: {line}\n\n")
+            out.write(f"\n[DEV EMAIL — test only] to {mask_email(email)}: {line}\n\n")
             out.flush()
 
 

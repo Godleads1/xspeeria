@@ -4,10 +4,11 @@
 project must not contact real systems without approval. Until then the application holds no
 sender, and sign-up answers ``SYS_503_SERVICE_UNAVAILABLE``.
 
-``DevConsoleSmsSender`` is for a developer's own computer only (ADR-027): it prints the code
-to the server window so sign-up can be tried before a provider exists. The server refuses to
-start with it outside ``APP_ENV=local``. It writes to the terminal directly, never through the
-logging pipeline, so no log sink ever receives a code.
+``DevConsoleSmsSender`` is for a developer's own computer and the fake-data test server only
+(ADR-027, ADR-113): it prints the code to the server window so sign-up can be tried before a
+provider exists. The server refuses to start with it outside ``APP_ENV`` local or staging. It
+writes to the terminal directly, never through the logging pipeline, so no log sink ever
+receives a code.
 
 ``RecordingSmsSender`` is for tests only: it keeps messages in memory so a test can read the
 code it would have received. It must never be wired into a deployed environment.
@@ -60,5 +61,5 @@ class DevConsoleSmsSender:
         async with track_outside("SMS (developer window)", "send code"):  # ADR-072
             out = self._stream or sys.stderr
             masked = f"***{phone[-4:]}"
-            out.write(f"\n[DEV SMS — local only] code for {masked}: {code}\n\n")
+            out.write(f"\n[DEV SMS — test only] code for {masked}: {code}\n\n")
             out.flush()

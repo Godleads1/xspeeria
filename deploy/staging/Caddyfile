@@ -1,0 +1,33 @@
+# ADR-113: the fake-data test server. Caddy gets HTTPS certificates by itself (Let's Encrypt)
+# once the three DNS names point at this machine.
+{
+	email {$ACME_EMAIL}
+}
+
+(common) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+}
+
+test-api.{$DOMAIN} {
+	import common
+	reverse_proxy api:8000
+}
+
+test-admin.{$DOMAIN} {
+	import common
+	reverse_proxy admin:3000
+}
+
+test-app.{$DOMAIN} {
+	import common
+	root * /srv/app
+	encode gzip
+	# The web app is one page; every path loads index.html.
+	try_files {path} /index.html
+	file_server
+}

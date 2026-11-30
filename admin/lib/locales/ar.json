@@ -1131,5 +1131,6 @@
  "Resume sign-ups?": "استئناف التسجيلات؟",
  "New accounts and text-message codes start again. Say why it is safe now.": "تبدأ الحسابات الجديدة ورموز الرسائل النصية من جديد. اذكر سبب كون الأمر آمنًا الآن.",
  "Sign-ups and text messages have resumed.": "تم استئناف التسجيلات والرسائل النصية.",
- "This password is in lists of leaked passwords. Choose a different one.": "كلمة المرور هذه موجودة في قوائم كلمات المرور المسرّبة. اختر كلمة مرور مختلفة."
+ "This password is in lists of leaked passwords. Choose a different one.": "كلمة المرور هذه موجودة في قوائم كلمات المرور المسرّبة. اختر كلمة مرور مختلفة.",
+ "Test console: fake people and fake money only": "وحدة تحكم تجريبية: أشخاص وأموال وهمية فقط"
 }

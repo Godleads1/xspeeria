@@ -4,9 +4,9 @@
     uv run python -m app.cli.seed_demo
 
 Owner, 2026-10-27: "put demo users in the phone and web admin, use demo escrow accounts too,
-i want to test the app from start to finish". **Refused unless APP_ENV=local.** Safe to run
-again: anything already there is left alone. Start over with ``app.cli.reset_local_data``
-(customers) and run this again.
+i want to test the app from start to finish". **Refused unless APP_ENV is local or staging
+(ADR-113).** Safe to run again: anything already there is left alone. Start over with
+``app.cli.reset_local_data`` (customers) and run this again.
 
 Everything here is clearly fake: demo names, fiction-range phone numbers, ``example.com``
 emails, the published demo PIN and passwords below, and the pretend banks (ADR-037, no real
@@ -170,8 +170,8 @@ async def seed() -> list[str]:
     from app.main import build_auth_runtime
 
     settings = get_settings()
-    if settings.app_env != "local":
-        raise SystemExit("Demo data is for APP_ENV=local only. Nothing changed.")
+    if not settings.test_helpers_allowed:
+        raise SystemExit("Demo data is for APP_ENV=local or staging only. Nothing changed.")
     runtime = build_auth_runtime(settings)
     engine = build_engine(settings)
     report: list[str] = []
