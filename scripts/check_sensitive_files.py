@@ -66,7 +66,9 @@ ALLOWED_PATHS: frozenset[str] = frozenset({".env.example", ".github/gitleaks.tom
 #: looking for nothing. The inline `gitleaks:allow` channel is closed by the scan's own
 #: `--ignore-gitleaks-allow`. The single approved configuration is `.github/gitleaks.toml`
 #: (see ALLOWED_PATHS); every other gitleaks config is rejected here. None of these may be
-#: reintroduced as an allowlist or a baseline.
+#: reintroduced as an allowlist or a baseline. The one exception channel is ADR-114: exact,
+#: owner-approved fingerprints in `.github/gitleaks-known-findings.json`, checked by
+#: `scripts/gitleaks_known_findings.py` and written OUTSIDE the checkout at scan time.
 DENIED_SUPPRESSION_NAMES: tuple[str, ...] = (
     ".gitleaksignore",
     ".gitleaks.toml",
