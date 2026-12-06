@@ -41,7 +41,8 @@ class FakeFeed:
     name = "frankfurter-cbn"
 
     def __init__(self, rates: dict[str, Decimal], fail: set[str] | None = None) -> None:
-        self.rates, self.fail, self.calls = rates, fail or set(), []
+        self.rates, self.fail = rates, fail or set()
+        self.calls: list[str] = []
 
     async def fetch(self, currency: str, today: date) -> RateQuote:
         self.calls.append(currency)
