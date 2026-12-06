@@ -162,6 +162,13 @@ The owner's 40-point checklist, run against the code at `5170f4c`. The six code 
 | Test-server API uses the limited database role | IMPLEMENTED | `xspeeria_api` inside `xspeeria_app` (ADR-094); rehearsed on local PostgreSQL 16 on 2026-11-30 | Docker images and Caddy HTTPS not built here: `UNKNOWN — NOT VERIFIED`. |
 | Database not reachable from the internet | IMPLEMENTED | `compose.yml` publishes only 80 and 443 | Confirm the AWS security group allows only 80, 443 and SSH from the owner's address: `UNKNOWN — NOT VERIFIED`. |
 
+## CI gates after Actions resumed (2026-12-01, ADR-114)
+
+| Gate | State | Evidence | Gap / next action |
+|---|---|---|---|
+| Secret scan, full history (SEC-032) | IMPLEMENTED | Four test values in old commits accepted as exact fingerprints (ADR-114); `test_gitleaks_known_findings.py`; Gitleaks 8.30.1 run locally: none left with the list, a planted key still found | Passing on GitHub: `UNKNOWN — NOT VERIFIED` until this PR's run. |
+| npm audit, production (ADR-017) | IMPLEMENTED | `cross-spawn` 7.1.2 (critical GHSA-ghv9-86vm-4v8m fixed); `check_npm_audit.py` passed locally | 28 moderate advisories remain, below the gate. |
+| MyPy strict on `backend scripts` | IMPLEMENTED | Two test files typed; no issues in 260 files | None. |
 ## Home card that changes with the moment (ADR-115, 2026-12-06)
 
 | Control | State | Evidence | Gap / next action |

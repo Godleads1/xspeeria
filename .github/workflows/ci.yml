@@ -349,7 +349,15 @@ jobs:
             *) echo "::error::Canary fired on [$RULES] but not on the expected private-key rule."; exit 1 ;;
           esac
       # `gitleaks git` scans commit history. Exit code 1 on any finding fails the job:
-      # there is no continue-on-error, no baseline and no allowlist file.
+      # there is no continue-on-error, no baseline and no allowlist in the config.
+      #
+      # ADR-114 (owner, 2026-12-01): the ONE exception channel. Past false positives (test
+      # values that look like keys, in old commits no change can remove) are accepted one
+      # exact finding at a time in `.github/gitleaks-known-findings.json`. The script refuses
+      # anything but full four-part fingerprints (commit:file:rule:line), so an entry can never
+      # cover another commit, file or line, and writes them to a temporary `.gitleaksignore`
+      # outside the checkout, passed explicitly with `--gitleaks-ignore-path`. A committed
+      # `.gitleaksignore` is still rejected by the tracked-file guard.
       #
       # Suppression is refused rather than merely absent. An earlier revision of this
       # comment claimed a finding "cannot be silently suppressed" because no allowlist
@@ -370,7 +378,11 @@ jobs:
       # --redact keeps the matched value out of the public build log; the finding, its
       # file and its commit are still reported.
       - name: Secret scan (full history, all refs)
-        run: gitleaks git . --config .github/gitleaks.toml --log-opts="--all --text --no-textconv" --ignore-gitleaks-allow --redact --verbose --exit-code 1
+        run: |
+          set -euo pipefail
+          IGNORE_DIR="$RUNNER_TEMP/gitleaks-known-findings"
+          python3 scripts/gitleaks_known_findings.py --write "$IGNORE_DIR"
+          gitleaks git . --config .github/gitleaks.toml --gitleaks-ignore-path "$IGNORE_DIR" --log-opts="--all --text --no-textconv" --ignore-gitleaks-allow --redact --verbose --exit-code 1
 
       # Complements the scan above: gitleaks looks for secret-shaped *content*, this
       # looks for sensitive *paths* that are tracked at all - including a file that was
