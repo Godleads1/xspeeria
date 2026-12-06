@@ -1,5 +1,7 @@
 # Hosting Options for Xspeeria (November 2026)
 
+> **Owner, 1 Dec 2026 (DEC-126): the whole live service runs in Lagos**, for customers in every country: one database and one set of servers in the AWS Lagos Local Zone, not split between Lagos (Nigerian payment data) and another provider. Customers abroad use the same Lagos servers. Questions for the lawyer: whether trades with no naira and no Nigerian customer are covered; whether the UK, Canada or the US require their residents' data to stay at home (`UNKNOWN — NOT VERIFIED`); whether a copy abroad is allowed while the main copy stays in Nigeria.
+>
 > **Owner, 3 Nov 2026 (DEC-096): the lawyer confirmed the CBN circular of 15 June 2026 covers Xspeeria.** Payment data, and its backups, must be stored and managed in Nigeria from 1 January 2027. **Option C below (and a full AWS region such as Cape Town) is ruled out for that data.** The choice is between A (a Nigerian cloud) and B (the AWS Lagos Local Zone, with PostgreSQL run by us and backups confirmed in Lagos). **Lawyer, also 3 Nov 2026:** Didit (identity checks), Resend (email) and photo storage (Cloudflare R2) **may hold data abroad** (DEC-098), and third-party payouts are acceptable under AML rules (DEC-097). The rule above applies to Xspeeria's own payment data and its backups.
 
 **For the owner to decide** (readiness blocker C-3). Nothing here is chosen or bought. Prices are not quoted, because none were verified; get written quotes.
