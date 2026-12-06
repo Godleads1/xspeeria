@@ -58,7 +58,8 @@ def test_cross_limits_come_from_unrounded_naira_values_cut_down() -> None:
         base, quote = key.split("/")
         exact = values[base] / values[quote]
         assert limit <= exact < limit + Decimal("0.001")
-        assert limit.as_tuple().exponent >= -3
+        exponent = limit.as_tuple().exponent
+        assert isinstance(exponent, int) and exponent >= -3
     # From the unrounded shilling value (₦0.30690…), not the rounded ₦0.306 limit.
     assert limits["GBP/UGX"] == Decimal("5751.347")
 

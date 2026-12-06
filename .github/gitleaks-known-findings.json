@@ -1,0 +1,29 @@
+{
+  "_comment": "ADR-114: the ONLY findings the secret scan may accept. Each entry is one exact Gitleaks fingerprint (full commit, file, rule, line) of a past commit, reviewed and approved by the owner. Checked by scripts/gitleaks_known_findings.py. A new finding, or the same value in any other commit, still fails.",
+  "findings": [
+    {
+      "fingerprint": "6e0e719bbffefe11997e3d7fdd103d3dd790147b:backend/tests/integration/test_security_checklist.py:generic-api-key:160",
+      "reason": "Test input: a well-known leaked password the staff-password check must refuse (ADR-112). Not a credential.",
+      "approved_by": "owner",
+      "approved_on": "2026-12-01"
+    },
+    {
+      "fingerprint": "2332262a362f0a7823972f1be9cfec953be90c13:backend/tests/integration/test_security_checklist.py:generic-api-key:160",
+      "reason": "Same test input as above, in a later commit of the same file. Not a credential.",
+      "approved_by": "owner",
+      "approved_on": "2026-12-01"
+    },
+    {
+      "fingerprint": "ff3633d779fe837ec4d46bdbff002e1f1cfc835f:backend/tests/integration/test_new_corridors.py:generic-api-key:177",
+      "reason": "Test input: a fixed Idempotency-Key UUID for a test request. Not a credential.",
+      "approved_by": "owner",
+      "approved_on": "2026-12-01"
+    },
+    {
+      "fingerprint": "790f49b4a3e59c4ac93f45e67d0755633aaad7ef:backend/tests/integration/test_new_corridors.py:generic-api-key:176",
+      "reason": "Same Idempotency-Key UUID, in an earlier commit of the same file. Not a credential.",
+      "approved_by": "owner",
+      "approved_on": "2026-12-01"
+    }
+  ]
+}
