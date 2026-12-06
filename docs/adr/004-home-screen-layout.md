@@ -12,6 +12,10 @@
 ---
 
 
+> **Update 2026-12-06 (ADR-115, DEC-128):** the best-rate card is now one card that changes
+> with the moment: best rate and quick quote, a deal's tracker while one is in progress, and the
+> passport on a swipe. The no-balance rule below is unchanged.
+
 > **Update 2026-10-18:** in development builds only, Home shows Figma's demo balance card,
 > Figma's five transaction rows and no Account Readiness, all marked "Demo"; release builds
 > keep this ADR unchanged — `docs/adr/023-figma-exact-home-cards-demo.md`.

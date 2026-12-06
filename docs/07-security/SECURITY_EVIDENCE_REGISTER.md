@@ -169,3 +169,10 @@ The owner's 40-point checklist, run against the code at `5170f4c`. The six code 
 | Secret scan, full history (SEC-032) | IMPLEMENTED | Four test values in old commits accepted as exact fingerprints (ADR-114); `test_gitleaks_known_findings.py`; Gitleaks 8.30.1 run locally: none left with the list, a planted key still found | Passing on GitHub: `UNKNOWN — NOT VERIFIED` until this PR's run. |
 | npm audit, production (ADR-017) | IMPLEMENTED | `cross-spawn` 7.1.2 (critical GHSA-ghv9-86vm-4v8m fixed); `check_npm_audit.py` passed locally | 28 moderate advisories remain, below the gate. |
 | MyPy strict on `backend scripts` | IMPLEMENTED | Two test files typed; no issues in 260 files | None. |
+## Home card that changes with the moment (ADR-115, 2026-12-06)
+
+| Control | State | Evidence | Gap / next action |
+|---|---|---|---|
+| No balance on Home: every figure is a rate, a deal's two amounts or a limit, each labelled | IMPLEMENTED | `no-balance.test.ts`; `home-moment-card.test.tsx` | Owner review of the passport's limit line. |
+| Quick quote never uses binary floating point for money | IMPLEMENTED | `moment.ts` BigInt arithmetic, half to even; tests incl. 12-digit amounts and refusals | The fee and total stay server-computed (ADR-098). |
+| Deal step and limits shown only from the server | IMPLEMENTED | Data from `/matches/mine`, `/matches/{id}/settlement`, `/users/me/limits` | Card refreshes when Home loads; not live while Home stays open. |

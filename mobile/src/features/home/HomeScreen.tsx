@@ -1,7 +1,8 @@
 /**
  * Home (Figma node 39:2882, as amended by DEC-008 / ADR-004).
  *
- * Order follows Figma: header -> best-rate card (the one primary action) -> current
+ * Order follows Figma: header -> the Home card (ADR-115: best rate and quick quote, a deal's
+ * tracker while one is in progress, the passport on a swipe) -> current
  * market rates -> recent transactions, then Account Readiness (not in Figma; kept below
  * so the top of the screen matches the design).
  *
@@ -25,7 +26,8 @@ import { AccountReadiness } from './AccountReadiness';
 import { ActivityList } from './ActivityList';
 import type { DemoHeroFigure, DemoHomeActivity } from '../demo/figmaDemo';
 import { DEMO_BADGE } from '../demo/figmaDemo';
-import { BestRateCard, HeroCard } from './BestRateCard';
+import { HeroCard } from './BestRateCard';
+import { MomentCard, type DealFace, type PassportFace } from './MomentCard';
 import { FigmaActivityList } from './FigmaActivityList';
 import { HomeHeader } from './HomeHeader';
 import { HomeSearchBar, type HomeSearch } from './HomeSearchBar';
@@ -56,6 +58,9 @@ export function HomeScreen({
   offered,
   pay = null,
   notices = [],
+  deal = null,
+  passport = null,
+  onOpenDeal,
 }: {
   user?: { readonly name: string; readonly initials: string; readonly avatarUri?: string | null };
   bestRate?: MarketRate;
@@ -83,6 +88,11 @@ export function HomeScreen({
   pay?: string | null;
   /** ADR-066: outage notices from staff; shown first while they last. Server builds only. */
   notices?: readonly ServiceNotice[];
+  /** ADR-115: a deal in progress turns the card into its tracker. */
+  deal?: DealFace | null;
+  /** ADR-115: the passport behind the card (swipe left). Server builds only. */
+  passport?: PassportFace | null;
+  onOpenDeal?: (deal: DealFace) => void;
 }): ReactElement {
   return (
     <Screen testID="home-screen">
@@ -115,9 +125,9 @@ export function HomeScreen({
                   accessibilityLabel={tr("{{label}}: {{figure}}. Demo figure, not real money", { label: demoHero.label, figure: demoHero.figure })}
                 />
               </View>
-            ) : bestRate ? (
+            ) : bestRate || deal || passport ? (
               <View style={styles.hero}>
-                <BestRateCard rate={bestRate} onTrade={onCreateOffer} />
+                <MomentCard rate={bestRate} deal={deal} passport={passport} onTrade={onCreateOffer} onOpenDeal={onOpenDeal} />
               </View>
             ) : null}
             {rates.length > 0 ? <MarketRates rates={rates} attached={demoHero !== null || bestRate !== undefined} /> : null}
