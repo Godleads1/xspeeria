@@ -21,6 +21,7 @@ Last updated: 2 Nov 2026 (checked against merged PRs up to #97).
 
 ## 2. Decisions and actions waiting on you
 
+- [ ] **Home card, face C (rate target)** — *You*, then *Build*. Answer the four questions in ADR-115 (how many targets, how you are told, expiry, "Take offer" flow); then it is a server feature with its own review.
 - [ ] **Start the test server (fake data only, ADR-113)** — *You*, then *Build*. Follow the Claude Doc "Xspeeria test server on AWS (Stockholm)" and `deploy/staging/README.md`: cost budget, launch the server (Ubuntu 24.04), fixed IP, three DNS records at WhoGoHost (`test-app`, `test-admin`, `test-api`), then `./setup.sh start`. The Docker images and HTTPS have not been tried on a real server yet.
 - [ ] **Choose an SMS provider** — *You*. Until then sign-up answers "not available". (ADR-025 §2, ADR-044 N-4)
 - [x] **Choose an email provider:** Resend, chosen 19 Oct 2026; the account and domain are still to do (see "Email provider" below). (ADR-026 §2)

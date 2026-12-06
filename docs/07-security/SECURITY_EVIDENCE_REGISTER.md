@@ -161,3 +161,11 @@ The owner's 40-point checklist, run against the code at `5170f4c`. The six code 
 | Test-server secrets made and kept on the server only (SEC-034) | IMPLEMENTED | `deploy/staging/setup.sh` (openssl, mode 600, `.gitignore`); passwords passed by environment and stdin, not the command line | Not yet run on the server: `UNKNOWN — NOT VERIFIED`. |
 | Test-server API uses the limited database role | IMPLEMENTED | `xspeeria_api` inside `xspeeria_app` (ADR-094); rehearsed on local PostgreSQL 16 on 2026-11-30 | Docker images and Caddy HTTPS not built here: `UNKNOWN — NOT VERIFIED`. |
 | Database not reachable from the internet | IMPLEMENTED | `compose.yml` publishes only 80 and 443 | Confirm the AWS security group allows only 80, 443 and SSH from the owner's address: `UNKNOWN — NOT VERIFIED`. |
+
+## Home card that changes with the moment (ADR-115, 2026-12-06)
+
+| Control | State | Evidence | Gap / next action |
+|---|---|---|---|
+| No balance on Home: every figure is a rate, a deal's two amounts or a limit, each labelled | IMPLEMENTED | `no-balance.test.ts`; `home-moment-card.test.tsx` | Owner review of the passport's limit line. |
+| Quick quote never uses binary floating point for money | IMPLEMENTED | `moment.ts` BigInt arithmetic, half to even; tests incl. 12-digit amounts and refusals | The fee and total stay server-computed (ADR-098). |
+| Deal step and limits shown only from the server | IMPLEMENTED | Data from `/matches/mine`, `/matches/{id}/settlement`, `/users/me/limits` | Card refreshes when Home loads; not live while Home stays open. |

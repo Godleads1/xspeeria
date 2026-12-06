@@ -3,6 +3,10 @@ import { useRouter } from 'expo-router';
 
 import { SERVER_MODE } from '../../../src/api/config';
 import { noticesApi } from '../../../src/api/noticesApi';
+import { escrowApi } from '../../../src/api/escrowApi';
+import { limitsApi } from '../../../src/api/limitsApi';
+import type { DealFace, PassportFace } from '../../../src/features/home/MomentCard';
+import { activeDeal, completedCount, dealAmounts, trackerView } from '../../../src/features/home/moment';
 import { serverAuth } from '../../../src/features/auth/serverAuth';
 import { HomeScreen } from '../../../src/features/home/HomeScreen';
 import { bestRates, dealsToActivity } from '../../../src/features/history/serverHistory';
@@ -30,6 +34,11 @@ const loadOffers = async () => [
 ];
 // ADR-042/111: verified in any country counts (a US or UK customer is ready to trade too).
 const loadKyc = () => serverRegions();
+// ADR-115: the passport's tier and what is left of this month's limit.
+const loadLimits = async () => {
+  const t = serverAuth.accessToken();
+  return t ? limitsApi.mine(t, serverAuth.apiOptions()) : null;
+};
 const loadNotices = async () => {
   const t = serverAuth.accessToken();
   return t ? noticesApi.list(t, serverAuth.apiOptions()) : [];
@@ -64,7 +73,41 @@ export default function HomeRoute(): ReactElement {
   const notices = useServerData(SERVER_MODE ? loadNotices : null);
   const offered = useOfferedCurrencies();
   const pay = usePayCurrency();
+  const limits = useServerData(SERVER_MODE ? loadLimits : null);
   const rates = useMemo(() => bestRates(offers.data ?? [], ['USD', 'GBP']), [offers.data]);
+  // ADR-115: a deal in progress turns the Home card into its tracker.
+  const live = useMemo(() => activeDeal(deals.data ?? []), [deals.data]);
+  const liveId = live?.match_id ?? null;
+  const loadSettlement = useMemo(
+    () =>
+      SERVER_MODE && liveId
+        ? async () => {
+            const t = serverAuth.accessToken();
+            // No escrow yet (the payout-account step) is not an error for the card.
+            return t ? escrowApi.get(t, liveId, serverAuth.apiOptions()).catch(() => null) : null;
+          }
+        : null,
+    [liveId],
+  );
+  const settlement = useServerData(loadSettlement);
+  const deal = useMemo<DealFace | null>(() => {
+    if (!live) return null;
+    const amounts = dealAmounts(live);
+    return amounts ? { matchId: live.match_id, ...amounts, view: trackerView(live, settlement.data ?? null) } : null;
+  }, [live, settlement.data]);
+  const passport = useMemo<PassportFace | null>(
+    () =>
+      limits.data
+        ? {
+            name: profile.fullName || profile.handle,
+            tier: limits.data.tier,
+            completed: completedCount(deals.data ?? []),
+            leftThisMonth: limits.data.monthly_limit ? limits.data.left_this_month : null,
+            monthlyLimit: limits.data.monthly_limit,
+          }
+        : null,
+    [limits.data, deals.data, profile.fullName, profile.handle],
+  );
   const approved = kyc.data?.regions.some((r) => r.status === 'approved') === true;
   // ADR-055: once the identity check is approved, show the name from the ID.
   useEffect(() => {
@@ -76,6 +119,14 @@ export default function HomeRoute(): ReactElement {
         user={{ name: profile.fullName || profile.handle, initials: profile.initials, avatarUri: profile.avatarUri }}
         bestRate={rates[0]}
         rates={rates}
+        deal={deal}
+        passport={passport}
+        onOpenDeal={(d) =>
+          router.push({
+            pathname: d.view.line === 'choose_payout' ? '/market/payout-choice' : '/market/escrow',
+            params: { match: d.matchId },
+          })
+        }
         dimensions={serverReadiness(approved)}
         activity={dealsToActivity(deals.data ?? [])}
         onCreateOffer={() => router.push('/marketplace')}

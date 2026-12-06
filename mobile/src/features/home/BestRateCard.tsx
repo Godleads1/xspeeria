@@ -48,7 +48,7 @@ const RIBBONS: readonly string[] = [
   }),
 ];
 
-function Texture(): ReactElement {
+export function Texture(): ReactElement {
   return (
     <Svg
       style={StyleSheet.absoluteFill}
