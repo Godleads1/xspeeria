@@ -62,6 +62,7 @@ export function HomeScreen({
   passport = null,
   onOpenDeal,
   previewAllFaces = false,
+  onQuote,
 }: {
   user?: { readonly name: string; readonly initials: string; readonly avatarUri?: string | null };
   bestRate?: MarketRate;
@@ -96,6 +97,8 @@ export function HomeScreen({
   onOpenDeal?: (deal: DealFace) => void;
   /** ADR-115 preview in development builds: every face of the card, in one swipe. */
   previewAllFaces?: boolean;
+  /** ADR-116: tapping the rate card after a quick quote opens the market with that amount. */
+  onQuote?: (amount: string, currency: string) => void;
 }): ReactElement {
   return (
     <Screen testID="home-screen">
@@ -135,6 +138,7 @@ export function HomeScreen({
                   deal={deal}
                   passport={passport}
                   onTrade={onCreateOffer}
+                  onQuote={onQuote}
                   onOpenDeal={onOpenDeal}
                   showAll={previewAllFaces}
                 />

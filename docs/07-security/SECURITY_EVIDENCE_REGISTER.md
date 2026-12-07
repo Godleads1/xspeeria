@@ -176,3 +176,10 @@ The owner's 40-point checklist, run against the code at `5170f4c`. The six code 
 | No balance on Home: every figure is a rate, a deal's two amounts or a limit, each labelled | IMPLEMENTED | `no-balance.test.ts`; `home-moment-card.test.tsx` | Owner review of the passport's limit line. |
 | Quick quote never uses binary floating point for money | IMPLEMENTED | `moment.ts` BigInt arithmetic, half to even; tests incl. 12-digit amounts and refusals | The fee and total stay server-computed (ADR-098). |
 | Deal step and limits shown only from the server | IMPLEMENTED | Data from `/matches/mine`, `/matches/{id}/settlement`, `/users/me/limits` | Card refreshes when Home loads; not live while Home stays open. |
+
+## Home card style A (ADR-116, 2026-12-07)
+
+| Control | State | Evidence | Gap / next action |
+|---|---|---|---|
+| No balance on Home (unchanged) | IMPLEMENTED | `no-balance.test.ts`; card figures are a rate, a deal's two amounts or a labelled limit | None. |
+| The quick quote's amount goes to the market search as a filter only; the server still prices and confirms | IMPLEMENTED | `home-moment-card.test.tsx` (amount passed as typed digits); search reads it as a minimum amount | None. |

@@ -40,7 +40,7 @@ describe('semantic token presence', () => {
 
   it('exposes the approved colour roles', () => {
     expect(Object.keys(color).sort()).toEqual(
-      ['bg', 'border', 'brand', 'decorative', 'error', 'success', 'text', 'trade', 'warning'].sort(),
+      ['bg', 'border', 'brand', 'brandCard', 'decorative', 'error', 'success', 'text', 'trade', 'warning'].sort(),
     );
     expect(Object.keys(color.bg).sort()).toEqual(['canvas', 'inverse', 'overlay', 'sunken']);
     expect(Object.keys(color.text).sort()).toEqual(
@@ -163,6 +163,18 @@ describe('contrast assumptions', () => {
   it('brand primary passes AA for normal text and for a white label on it', () => {
     expect(contrast(color.brand.primary, canvas)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(color.text.onFill, color.brand.primary)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('the Home card (ADR-116): every text pair passes AA, in both schemes alike', () => {
+    const c = color.brandCard;
+    expect(colorDark.brandCard).toEqual(c);
+    expect(contrast(c.text, c.surface)).toBeGreaterThanOrEqual(7);
+    expect(contrast(c.muted, c.surface)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.text, c.raised)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.muted, c.raised)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(c.onAccent, c.accent)).toBeGreaterThanOrEqual(4.5);
+    // The accent is never text on the light canvas.
+    expect(contrast(c.accent, canvas)).toBeLessThan(3);
   });
 
   it('text roles pass AA on the canvas', () => {

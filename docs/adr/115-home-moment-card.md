@@ -7,6 +7,9 @@
 | **Authority** | Owner, 2026-12-06: "Recommended card, all four" (Design canvas "Xspeeria Home card ideas"). |
 | **Amends** | ADR-004 (DEC-008) § 2 item 2 and A2: the best-rate card becomes one card with several faces. The no-balance rule is unchanged. |
 
+> **Update 2026-12-07 (ADR-116, DEC-129):** the card's look is now style A: navy with yellow
+> accents, and the bank drawn between the two sides of a deal.
+
 ## Decision
 
 One card in the same place on Home, with the Figma card look (DEC-009: dark surface, texture,

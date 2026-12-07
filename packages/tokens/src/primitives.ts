@@ -49,6 +49,12 @@ export const palette = {
   navy700: '#002885',
   navy900: '#001A6E',
   navy950: '#001350',
+  /** The Home card's navy family (ADR-116): raised panels, pattern hairlines, muted text. */
+  navy800: '#0A2580',
+  navy600: '#32478A',
+  navy200: '#B9C3E6',
+  /** Logo yellow (vector `Asset_6.svg`). Brand-card accents only (ADR-116, DEC-129). */
+  logoYellow: '#FFB700',
 
   emerald50: '#ECFDF5',
   emerald500: '#10B981',

@@ -146,18 +146,35 @@ describe('the faces on screen', () => {
     expect(onTrade).toHaveBeenCalled();
   });
 
-  it('B: a deal in progress replaces the rate with its tracker and opens the deal', async () => {
+  it('B: a deal in progress shows both sides paying the bank, and opens the deal', async () => {
     const onOpen = jest.fn();
     await render(<MomentCard rate={BEST_RATE} deal={DEAL} onOpenDeal={onOpen} />);
     expect(screen.queryByTestId('home-best-rate')).toBeNull();
-    expect(screen.getByText('1,450,000.00 NGN → 1,000.00 USD')).toBeTruthy();
-    expect(screen.getByTestId('home-deal-step-2-done')).toBeTruthy();
-    expect(screen.getByTestId('home-deal-step-3-now')).toBeTruthy();
-    expect(screen.getByTestId('home-deal-step-4-todo')).toBeTruthy();
-    expect(screen.getByText("Waiting for the other side's payment")).toBeTruthy();
+    expect(screen.getByTestId('home-deal-step-3')).toHaveTextContent('Deal in progress · step 3 of 4');
+    expect(screen.getByText('1,450,000.00')).toBeTruthy();
+    expect(screen.getByText('1,000.00')).toBeTruthy();
+    expect(screen.getByTestId('home-deal-you-done')).toHaveTextContent(/Paid in/);
+    expect(screen.getByTestId('home-deal-them-waiting')).toHaveTextContent(/Paying in/);
+    expect(screen.getByText('Bank escrow')).toBeTruthy();
+    expect(
+      screen.getByText('Your money is safe at the bank. When their payment arrives, the bank pays you 1,000.00 USD.'),
+    ).toBeTruthy();
     expect(screen.getByTestId('home-deal-timer')).toHaveTextContent(/0[34]:\d\d left/);
     await fireEvent.press(screen.getByTestId('home-deal-open'));
     expect(onOpen).toHaveBeenCalledWith(DEAL);
+  });
+
+  it('B: each step tells its own part of the story', async () => {
+    const view = (line: DealFace['view']['line'], step: 2 | 3 | 4) => ({ ...DEAL, view: { step, line, deadline: null } });
+    await render(<MomentCard deal={view('pay_in', 3)} />);
+    expect(screen.getByTestId('home-deal-you-waiting')).toHaveTextContent(/Pay in now/);
+    expect(screen.getByText(/nobody pays each other/)).toBeTruthy();
+    expect(screen.queryByTestId('home-deal-timer')).toBeNull();
+    await render(<MomentCard deal={view('paying_out', 4)} />);
+    expect(screen.getByTestId('home-deal-them-done')).toHaveTextContent(/Paid in/);
+    expect(screen.getByText('Paying out')).toBeTruthy();
+    await render(<MomentCard deal={view('choose_payout', 2)} />);
+    expect(screen.getByTestId('home-deal-you-waiting')).toHaveTextContent(/Choose account/);
   });
 
   it('the timer ticks down while a deadline is shown', async () => {
@@ -178,10 +195,24 @@ describe('the faces on screen', () => {
     await render(<MomentCard rate={BEST_RATE} passport={PASSPORT} />);
     expect(screen.getByTestId('home-moment-card')).toBeTruthy();
     expect(screen.getByText('ADA OKAFOR')).toBeTruthy();
+    expect(screen.getByText('AO')).toBeTruthy();
     expect(screen.getByText('Verified · Tier 2')).toBeTruthy();
-    expect(screen.getByText('Deals completed: 12')).toBeTruthy();
+    expect(screen.getByText('12 deals')).toBeTruthy();
+    expect(screen.getByText('completed through bank escrow')).toBeTruthy();
     expect(screen.getByText('You can still trade 3,200,000.00 NGN this month')).toBeTruthy();
     expect(screen.getByLabelText('Card 1 of 2')).toBeTruthy();
+  });
+
+  it('A: with a quick quote typed, the card opens the market with that amount', async () => {
+    const onQuote = jest.fn();
+    const onTrade = jest.fn();
+    await render(<MomentCard rate={BEST_RATE} onTrade={onTrade} onQuote={onQuote} />);
+    await fireEvent.press(screen.getByTestId('home-primary-action'));
+    expect(onTrade).toHaveBeenCalledTimes(1);
+    await fireEvent.changeText(screen.getByTestId('home-quote-input'), '1,000');
+    await fireEvent.press(screen.getByTestId('home-primary-action'));
+    expect(onQuote).toHaveBeenCalledWith('1000', BEST_RATE.quote);
+    expect(screen.getByText('Both sides pay the bank')).toBeTruthy();
   });
 
   it('D at Tier 0: asks to verify, shows no limit figure', async () => {
