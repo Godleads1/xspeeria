@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { useRouter } from 'expo-router';
 
 import { SERVER_MODE } from '../../../src/api/config';
@@ -19,7 +19,13 @@ import {
   MARKET_RATES,
   READINESS_INCOMPLETE,
 } from '../../../src/fixtures';
-import { DEMO_HOME_ACTIVITY, DEMO_HOME_BALANCE } from '../../../src/features/demo/figmaDemo';
+import {
+  DEMO_HOME_ACTIVITY,
+  DEMO_HOME_BALANCE,
+  HOME_CARD_PREVIEW,
+  PREVIEW_PASSPORT,
+  previewDeal,
+} from '../../../src/features/demo/figmaDemo';
 import { useProfile } from '../../../src/features/profile/profileStore';
 import { useUnreadCount } from '../../../src/features/notifications/unread';
 import { useThemeMode } from '../../../src/theme';
@@ -66,6 +72,8 @@ export default function HomeRoute(): ReactElement {
   const router = useRouter();
   const profile = useProfile();
   const unread = useUnreadCount();
+  // ADR-115 preview: the sample deal's countdown starts when Home opens.
+  const [previewStart] = useState(() => Date.now());
   const deals = useServerData(SERVER_MODE ? loadDeals : null);
   const offers = useServerData(SERVER_MODE ? loadOffers : null);
   const kyc = useServerData(SERVER_MODE ? loadKyc : null);
@@ -158,9 +166,14 @@ export default function HomeRoute(): ReactElement {
       onNotifications={() => router.push('/notifications')}
       unread={unread}
       // Exact Figma for design review (ADR-023): demo figures exist only in development builds.
-      demoHero={DEMO_HOME_BALANCE}
+      // ADR-115 preview (development builds with EXPO_PUBLIC_HOME_CARD_PREVIEW=1): the new card
+      // with sample data takes the demo card's place.
+      demoHero={HOME_CARD_PREVIEW ? null : DEMO_HOME_BALANCE}
       demoActivity={DEMO_HOME_ACTIVITY}
-      showReadiness={DEMO_HOME_BALANCE === null}
+      showReadiness={DEMO_HOME_BALANCE === null || HOME_CARD_PREVIEW}
+      deal={previewDeal(previewStart)}
+      passport={PREVIEW_PASSPORT}
+      previewAllFaces={HOME_CARD_PREVIEW}
     />
   );
 }

@@ -83,3 +83,34 @@ export const DEMO_HOME_ACTIVITY: readonly DemoHomeActivity[] = DEMO_MODE
 
 /** Shown on every demo figure. */
 export const DEMO_BADGE = 'Demo';
+
+/**
+ * ADR-115 preview: the new Home card's faces with sample data, for looking at the design on
+ * a phone without a server. Development builds only (DEMO_MODE), and only when the build
+ * sets `EXPO_PUBLIC_HOME_CARD_PREVIEW=1`. Sample names and figures, nothing anyone holds.
+ */
+export const HOME_CARD_PREVIEW: boolean =
+  DEMO_MODE && (process.env.EXPO_PUBLIC_HOME_CARD_PREVIEW ?? '').trim() === '1';
+
+export interface PreviewDeal {
+  readonly matchId: string;
+  readonly pay: string;
+  readonly receive: string;
+  readonly view: { readonly step: 3; readonly line: 'wait_their_payment'; readonly deadline: string };
+}
+
+/** A sample deal at step 3 whose countdown starts at 4 minutes when Home opens. */
+export function previewDeal(now: number): PreviewDeal | null {
+  return DEMO_MODE && HOME_CARD_PREVIEW
+    ? {
+        matchId: 'preview',
+        pay: '1,450,000.00 NGN',
+        receive: '1,000.00 USD',
+        view: { step: 3, line: 'wait_their_payment', deadline: new Date(now + 240_000).toISOString() },
+      }
+    : null;
+}
+
+export const PREVIEW_PASSPORT = DEMO_MODE && HOME_CARD_PREVIEW
+  ? { name: 'Ada Okafor', tier: 2, completed: 12, leftThisMonth: '3200000.00', monthlyLimit: '5000000.00' }
+  : null;
