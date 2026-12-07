@@ -129,6 +129,9 @@ export default function HomeRoute(): ReactElement {
         rates={rates}
         deal={deal}
         passport={passport}
+        onQuote={(amount, currency) =>
+          router.push({ pathname: '/market/search', params: { q: `${amount} ${currency}`, currency } })
+        }
         onOpenDeal={(d) =>
           router.push({
             pathname: d.view.line === 'choose_payout' ? '/market/payout-choice' : '/market/escrow',

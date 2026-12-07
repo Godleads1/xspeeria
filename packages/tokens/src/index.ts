@@ -113,6 +113,21 @@ export const color = {
   },
 
   /**
+   * The Home card (ADR-116, DEC-129, owner 2026-12-07): logo navy with yellow accents. The
+   * same in light and dark, like a printed card. `accent` may sit behind `onAccent` text
+   * (8.8:1) on this card only; everywhere else yellow stays decorative (DEC-009).
+   */
+  brandCard: {
+    surface: palette.navy900,
+    raised: palette.navy800,
+    line: palette.navy600,
+    text: palette.white,
+    muted: palette.navy200,
+    accent: palette.logoYellow,
+    onAccent: palette.navy900,
+  },
+
+  /**
    * Market trade sides (Figma Market, ADR-005). Buy actions use the brand primary; Sell
    * actions use the logo green. White on `sell` is 4.37:1, so labels on it must be large
    * text (>= 14 pt bold) — the Sell button label is 19 pt bold.
@@ -200,6 +215,7 @@ export const colorDark: ColorScheme = {
     text: palette.red300,
   },
   decorative: color.decorative,
+  brandCard: color.brandCard,
   trade: {
     sell: palette.logoGreenBright,
     sellSurface: palette.logoGreenNight,
