@@ -191,6 +191,14 @@ describe('the faces on screen', () => {
     expect(screen.queryByText(/this month/)).toBeNull();
   });
 
+  it('preview (development builds): every face in one swipe', async () => {
+    await render(<MomentCard rate={BEST_RATE} deal={DEAL} passport={PASSPORT} showAll />);
+    expect(screen.getByTestId('home-deal-tracker')).toBeTruthy();
+    expect(screen.getByTestId('home-best-rate')).toBeTruthy();
+    expect(screen.getByTestId('home-passport')).toBeTruthy();
+    expect(screen.getByLabelText('Card 1 of 3')).toBeTruthy();
+  });
+
   it('Home uses the card in place of the plain best-rate card', async () => {
     await render(<HomeScreen bestRate={BEST_RATE} dimensions={READINESS_INCOMPLETE} activity={ACTIVITY_ITEMS} deal={DEAL} passport={PASSPORT} />);
     expect(screen.getByTestId('home-deal-tracker')).toBeTruthy();

@@ -93,6 +93,7 @@ describe('no-wallet / no-stored-balance product rule', () => {
   });
 
   it('in a release build every demo figure is empty', () => {
+    process.env.EXPO_PUBLIC_HOME_CARD_PREVIEW = '1';
     jest.isolateModules(() => {
       jest.doMock('../src/features/auth/demo', () => ({ ...jest.requireActual('../src/features/auth/demo'), DEMO_MODE: false }));
       // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -101,8 +102,35 @@ describe('no-wallet / no-stored-balance product rule', () => {
       expect(demo.DEMO_CARD_TEXT).toBeNull();
       expect(demo.DEMO_CARD_TRANSACTIONS).toEqual([]);
       expect(demo.DEMO_HOME_ACTIVITY).toEqual([]);
+      // ADR-115 preview: off in a release build even when the flag is set.
+      expect(demo.HOME_CARD_PREVIEW).toBe(false);
+      expect(demo.PREVIEW_PASSPORT).toBeNull();
+      expect(demo.previewDeal(0)).toBeNull();
       jest.dontMock('../src/features/auth/demo');
     });
+    delete process.env.EXPO_PUBLIC_HOME_CARD_PREVIEW;
+  });
+
+  it('the Home card preview is on only in a development build that asks for it (ADR-115)', () => {
+    const load = (flag: string | undefined) => {
+      if (flag === undefined) delete process.env.EXPO_PUBLIC_HOME_CARD_PREVIEW;
+      else process.env.EXPO_PUBLIC_HOME_CARD_PREVIEW = flag;
+      let mod: typeof import('../src/features/demo/figmaDemo') | undefined;
+      jest.isolateModules(() => {
+        jest.doMock('../src/features/auth/demo', () => ({ ...jest.requireActual('../src/features/auth/demo'), DEMO_MODE: true }));
+        // eslint-disable-next-line @typescript-eslint/no-require-imports
+        mod = require('../src/features/demo/figmaDemo') as typeof import('../src/features/demo/figmaDemo');
+        jest.dontMock('../src/features/auth/demo');
+      });
+      delete process.env.EXPO_PUBLIC_HOME_CARD_PREVIEW;
+      return mod!;
+    };
+    expect(load(undefined).HOME_CARD_PREVIEW).toBe(false);
+    expect(load('yes').HOME_CARD_PREVIEW).toBe(false);
+    const on = load('1');
+    expect(on.HOME_CARD_PREVIEW).toBe(true);
+    expect(on.previewDeal(0)?.view.deadline).toBe(new Date(240_000).toISOString());
+    expect(on.PREVIEW_PASSPORT?.tier).toBe(2);
   });
 
   it('renders no currency hero outside the Amount primitive', () => {

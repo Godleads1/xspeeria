@@ -61,6 +61,7 @@ export function HomeScreen({
   deal = null,
   passport = null,
   onOpenDeal,
+  previewAllFaces = false,
 }: {
   user?: { readonly name: string; readonly initials: string; readonly avatarUri?: string | null };
   bestRate?: MarketRate;
@@ -93,6 +94,8 @@ export function HomeScreen({
   /** ADR-115: the passport behind the card (swipe left). Server builds only. */
   passport?: PassportFace | null;
   onOpenDeal?: (deal: DealFace) => void;
+  /** ADR-115 preview in development builds: every face of the card, in one swipe. */
+  previewAllFaces?: boolean;
 }): ReactElement {
   return (
     <Screen testID="home-screen">
@@ -127,7 +130,14 @@ export function HomeScreen({
               </View>
             ) : bestRate || deal || passport ? (
               <View style={styles.hero}>
-                <MomentCard rate={bestRate} deal={deal} passport={passport} onTrade={onCreateOffer} onOpenDeal={onOpenDeal} />
+                <MomentCard
+                  rate={bestRate}
+                  deal={deal}
+                  passport={passport}
+                  onTrade={onCreateOffer}
+                  onOpenDeal={onOpenDeal}
+                  showAll={previewAllFaces}
+                />
               </View>
             ) : null}
             {rates.length > 0 ? <MarketRates rates={rates} attached={demoHero !== null || bestRate !== undefined} /> : null}

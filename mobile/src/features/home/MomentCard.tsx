@@ -271,7 +271,10 @@ export function MomentCard({
   passport,
   onTrade,
   onOpenDeal,
+  showAll = false,
 }: {
+  /** Preview only (development builds): show the rate face even while a deal is shown. */
+  showAll?: boolean;
   rate?: MarketRate;
   deal?: DealFace | null;
   passport?: PassportFace | null;
@@ -284,7 +287,7 @@ export function MomentCard({
 
   const faces: ReactElement[] = [];
   if (deal) faces.push(<TrackerFace key="deal" deal={deal} now={now} onOpen={onOpenDeal} />);
-  else if (rate) faces.push(<IdleFace key="idle" rate={rate} onTrade={onTrade} />);
+  if (rate && (!deal || showAll)) faces.push(<IdleFace key="idle" rate={rate} onTrade={onTrade} />);
   if (passport) faces.push(<PassportSide key="passport" passport={passport} />);
   if (faces.length === 0) return null;
   if (faces.length === 1) return faces[0] ?? null;

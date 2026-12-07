@@ -43,6 +43,13 @@ chip, contactless mark). What it shows depends on the moment:
 C needs a server feature (targets stored per person, checked when offers are posted or edited,
 a notification), its own security review and tests.
 
+## Preview without a server (owner, 2026-12-07: "i want to just preview it")
+
+Development builds only: start the app with `EXPO_PUBLIC_HOME_CARD_PREVIEW=1` and Home shows
+the new card with sample data (a deal at step 3 with a live 4-minute countdown, the rate face
+with the quick quote, and a sample passport) in one swipe, in place of Figma's demo card.
+Release builds ignore the flag (`no-balance.test.ts`), like every other demo figure (ADR-023).
+
 ## Evidence
 
 `mobile/__tests__/home-moment-card.test.tsx`: the deal followed, both amounts, every step and
