@@ -177,6 +177,9 @@ export default function HomeRoute(): ReactElement {
       deal={previewDeal(previewStart)}
       passport={PREVIEW_PASSPORT}
       previewAllFaces={HOME_CARD_PREVIEW}
+      // The preview keeps Home's "Find a deal" bar (owner 2026-12-07) so the card is seen in
+      // place. Search needs the server, so here it opens the marketplace.
+      onSearch={HOME_CARD_PREVIEW ? () => router.push('/marketplace') : undefined}
     />
   );
 }
