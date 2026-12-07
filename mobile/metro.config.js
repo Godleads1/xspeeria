@@ -17,6 +17,10 @@ config.resolver.nodeModulesPaths = [
   path.resolve(projectRoot, 'node_modules'),
   path.resolve(workspaceRoot, 'node_modules'),
 ];
-config.resolver.disableHierarchicalLookup = true;
+// Keep Node's normal lookup too: packages such as `expo` carry their own nested copies
+// (`expo/node_modules/pretty-format`). With hierarchical lookup turned off, Metro found only a
+// hoisted copy that exists because of the admin workspace's test tools, so the EAS build,
+// which leaves the admin workspace out (.easignore), could not bundle.
+config.resolver.disableHierarchicalLookup = false;
 
 module.exports = config;
