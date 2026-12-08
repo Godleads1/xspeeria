@@ -21,6 +21,7 @@ Last updated: 2 Nov 2026 (checked against merged PRs up to #97).
 
 ## 2. Decisions and actions waiting on you
 
+- [ ] **Bank-led model (ADR-117, DEC-130)** — *You*, with the lawyer and the partner bank. Get written confirmation that "customers deal with a licensed dealer bank, Xspeeria is its technology provider" complies with CBN circular 006 § 6, then settle the seven terms in ADR-117 (who is on the other side of each trade, who sets the rate, how Xspeeria is paid, whose customers, BVN/limits/reporting, the partner outside Nigeria, timing before 28 Feb 2027). No real-money launch until then.
 - [ ] **Home card, face C (rate target)** — *You*, then *Build*. Answer the four questions in ADR-115 (how many targets, how you are told, expiry, "Take offer" flow); then it is a server feature with its own review.
 - [ ] **Start the test server (fake data only, ADR-113)** — *You*, then *Build*. Follow the Claude Doc "Xspeeria test server on AWS (Stockholm)" and `deploy/staging/README.md`: cost budget, launch the server (Ubuntu 24.04), fixed IP, three DNS records at WhoGoHost (`test-app`, `test-admin`, `test-api`), then `./setup.sh start`. The Docker images and HTTPS have not been tried on a real server yet.
 - [ ] **Choose an SMS provider** — *You*. Until then sign-up answers "not available". (ADR-025 §2, ADR-044 N-4)
