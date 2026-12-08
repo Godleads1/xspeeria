@@ -15,6 +15,29 @@ Xspeeria becomes the technology and app of a **CBN-licensed Authorised Dealer ba
 by the bank as its technology provider, **not** as a broker, and does not earn from the price of
 the currency.
 
+**Business model (owner, 2026-12-08: "We intend sell the infrastuture to banks"):** Xspeeria
+sells its platform to banks. Each bank runs its FX service on it, for its own customers.
+Xspeeria is a technology vendor, not a party to any trade. This answers term 3 in principle (the
+banks pay Xspeeria) and points term 4 towards the bank's customers under the bank's brand.
+
+### What selling to banks adds (to settle; nothing built yet)
+
+- **One bank or many on one platform:** a separate deployment per bank, or one shared platform
+  that keeps every bank's customers, money records and staff strictly apart (multi-tenancy).
+  The code has no tenant concept today.
+- **Where it runs:** hosted by Xspeeria (in Nigeria, DEC-096) or installed in the bank's own
+  environment. Banks often require their own hosting, or must approve the vendor's.
+- **Brand:** each bank's name, logo and colours in the app (white label), or co-branded with
+  Xspeeria.
+- **The bank's systems:** connections to its core banking, its KYC and BVN checks, its limits, and
+  its CBN reporting (FX Blotter/FIFX, TRMS). These become integration points per bank.
+- **Vendor checks banks will make:** CBN rules for banks' outsourcing and third-party risk,
+  security certifications the bank asks for (for example ISO 27001 or a SOC 2 report),
+  penetration tests, data protection (NDPA), service levels, and a way out for the bank
+  (data export, escrow of source code).
+- **Pricing:** licence or subscription per bank, per-transaction fee, or setup fee plus a
+  monthly fee.
+
 ## What stays
 
 The app, identity checks, escrow-style safety (money moves only through the bank), the security
